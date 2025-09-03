@@ -85,10 +85,13 @@ def generate_static_playlist(playlist_id):
             response = make_response(html_content)
             response.headers['Content-Type'] = 'text/html; charset=utf-8'
             
-            # Suggest filename for download
-            safe_title = "".join(c for c in playlist_data['data']['title'] if c.isalnum() or c in (' ', '-', '_')).rstrip()
-            filename = f"{safe_title[:50]}_playlist.html"
-            response.headers['Content-Disposition'] = f'attachment; filename="{filename}"'
+            # Suggest filename for download (ASCII only for compatibility)
+            import re
+            safe_title = re.sub(r'[^\w\s-]', '', playlist_data['data']['title'])
+            safe_title = re.sub(r'[-\s]+', '_', safe_title)
+            safe_title = safe_title.encode('ascii', 'ignore').decode('ascii')
+            filename = f"{safe_title[:30]}_playlist.html" if safe_title else "playlist.html"
+            response.headers['Content-Disposition'] = f'attachment; filename={filename}'
             
             return response
         else:
