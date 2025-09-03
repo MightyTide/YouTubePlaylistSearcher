@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ playlist_data.title }} - YouTube Playlist Viewer</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+/* Minimal YouTube Playlist Viewer Styles */
+
+/* Root variables for consistency */
+:root {
+    --yt-red: #ff0000;
+    --main-bg: #121212;
+    --container-bg: #1e1e1e;
+    --card-bg: #252525;
+    --text-primary: #e0e0e0;
+    --text-muted: #888;
+    --accent-blue: #1e90ff;
+    --accent-blue-hover: #1c7cd0;
+}
+
+/* Global minimal styling */
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--main-bg);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 0;
+}
+
+/* Main container styling */
+.main-container {
+    background: var(--container-bg);
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    padding: 20px;
+    width: 90%;
+    max-width: 600px;
+}
+
+.header h2 {
+    margin: 0 0 20px 0;
+    color: #fff;
+    text-align: center;
+}
+
+/* Minimal form styling */
+.minimal-input {
+    background-color: #333;
+    border: 1px solid #555;
+    color: var(--text-primary);
+    border-radius: 5px;
+    padding: 8px;
+}
+
+.minimal-input:focus {
+    background-color: #333;
+    border-color: var(--accent-blue);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 0.2rem rgba(30, 144, 255, 0.25);
+}
+
+.minimal-btn {
+    background-color: var(--accent-blue);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 15px;
+    transition: background 0.3s ease;
+}
+
+.minimal-btn:hover {
+    background-color: var(--accent-blue-hover);
+    color: white;
+}
+
+/* Video card minimal styling */
+.video-item {
+    background: var(--card-bg);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.video-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+}
+
+.video-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.video-title {
+    margin: 0;
+    flex-grow: 1;
+}
+
+.video-link {
+    color: var(--accent-blue) !important;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.video-link:hover {
+    color: var(--accent-blue-hover) !important;
+}
+
+.youtube-icon {
+    color: var(--yt-red);
+    font-size: 1.2em;
+    margin-left: 10px;
+    text-decoration: none;
+}
+
+.youtube-icon:hover {
+    color: #cc0000;
+}
+
+/* Collapsible button styling */
+.collapsible-btn {
+    background: var(--accent-blue);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.collapsible-btn:hover {
+    background: var(--accent-blue-hover);
+    color: white;
+}
+
+.timestamps-toggle {
+    margin-bottom: 10px;
+}
+
+/* Timestamp styling */
+.timestamp-item {
+    background: #333;
+    border-radius: 10px;
+    padding: 10px;
+    margin: 5px 0;
+    border-left: 3px solid var(--accent-blue);
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.timestamp-item:hover {
+    background: #444;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+}
+
+.timestamp-link {
+    background-color: var(--accent-blue) !important;
+    color: white !important;
+    text-decoration: none;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.timestamp-link:hover {
+    background-color: var(--accent-blue-hover) !important;
+    transform: scale(1.05);
+}
+
+.timestamp-text {
+    color: var(--text-primary) !important;
+    transition: color 0.2s ease;
+}
+
+.timestamp-text:hover {
+    color: var(--accent-blue) !important;
+}
+
+/* Search highlighting */
+mark {
+    background-color: #ffff00;
+    color: #000;
+    padding: 0.1em 0.2em;
+    border-radius: 0.2em;
+    font-weight: bold;
+}
+
+/* Container and layout overrides */
+.container {
+    background: var(--container-bg);
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    padding: 20px;
+    margin: 20px auto;
+}
+
+/* Search container styling */
+.card {
+    background: var(--card-bg);
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.card-body {
+    padding: 15px;
+}
+
+/* Form controls override */
+.form-control {
+    background-color: #333;
+    border: 1px solid #555;
+    color: var(--text-primary);
+}
+
+.form-control:focus {
+    background-color: #333;
+    border-color: var(--accent-blue);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 0.2rem rgba(30, 144, 255, 0.25);
+}
+
+.btn-outline-secondary {
+    background-color: transparent;
+    border-color: #555;
+    color: var(--text-primary);
+}
+
+.btn-outline-secondary:hover {
+    background-color: var(--accent-blue);
+    border-color: var(--accent-blue);
+    color: white;
+}
+
+/* Static page specific styles */
+.static-page-notice {
+    background: linear-gradient(45deg, #1e3a8a, #3b82f6);
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    text-align: center;
+    border: 2px solid rgba(59, 130, 246, 0.3);
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .display-4 {
+        font-size: 2rem;
+    }
+}
+    </style>
+</head>
+<body>
+    <!-- Static Page Notice -->
+    <div class="container mt-3">
+        <div class="static-page-notice">
+            <i class="fas fa-download me-2"></i>
+            <strong>Offline Playlist View</strong> - This is a static page that works without internet connection
+        </div>
+    </div>
+
+    <!-- Simplified Header -->
+    <header class="text-center py-3">
+        <h1 class="text-white mb-0">
+            <i class="fab fa-youtube text-danger me-2"></i>
+            YouTube Playlist Viewer
+        </h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        <!-- Playlist Header -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex flex-column flex-md-row align-items-start">
+                    <div class="flex-grow-1">
+                        <h1 class="h3 mb-2">
+                            <i class="fab fa-youtube text-danger me-2"></i>
+                            {{ playlist_data.title }}
+                        </h1>
+                        <p class="text-muted mb-2">
+                            <i class="fas fa-user me-1"></i>
+                            {{ playlist_data.channel_title }}
+                        </p>
+                        <p class="mb-3">
+                            <span class="badge bg-primary">
+                                <i class="fas fa-video me-1"></i>
+                                {{ playlist_data.video_count }} videos
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input 
+                                type="text" 
+                                class="form-control" 
+                                id="searchInput" 
+                                placeholder="Search videos by title or description..."
+                            >
+                        </div>
+                    </div>
+                    <div class="col-md-4 mt-2 mt-md-0">
+                        <button class="btn btn-outline-secondary w-100" id="clearSearch">
+                            <i class="fas fa-times me-2"></i>
+                            Clear Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Info -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Videos</h5>
+            <small class="text-muted" id="resultsInfo">
+                Showing <span id="visibleCount">{{ playlist_data.video_count }}</span> of {{ playlist_data.video_count }} videos
+            </small>
+        </div>
+
+        <!-- Videos List -->
+        <div id="videosList">
+            {% for video in playlist_data.videos %}
+            <div class="card mb-4 video-item" data-title="{{ video.title|lower }}" data-description="{{ video.description|lower }}">
+                <div class="video-content">
+                    <div class="card-body">
+                        <div class="video-header">
+                            <h6 class="video-title">
+                                <a href="{{ video.url }}" target="_blank" class="text-decoration-none video-link">
+                                    {{ video.title }}
+                                </a>
+                                <a href="{{ video.url }}" target="_blank" class="youtube-icon">
+                                    <i class="fab fa-youtube"></i>
+                                </a>
+                            </h6>
+                            
+                            <div class="video-controls">
+                                {% if video.description %}
+                                <button class="collapsible-btn" type="button" data-bs-toggle="collapse" data-bs-target="#description-{{ loop.index }}">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                            
+                        <!-- Video Description -->
+                        {% if video.description %}
+                        <div class="collapse" id="description-{{ loop.index }}">
+                            <div class="video-description mt-3">
+                                <p class="small text-muted mb-0">
+                                    {{ video.description }}
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
+                            
+                        <!-- Timestamps -->
+                        {% if video.timestamps %}
+                        <div class="mt-3">
+                            <button class="collapsible-btn timestamps-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#timestamps-{{ loop.index }}">
+                                <span>
+                                    <i class="fas fa-clock me-2"></i>
+                                    Timestamps ({{ video.timestamps|length }})
+                                </span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            
+                            <div class="collapse" id="timestamps-{{ loop.index }}">
+                                <div class="mt-3" data-timestamps='{{ video.timestamps|tojson }}'>
+                                    {% for timestamp in video.timestamps %}
+                                    <div class="timestamp-item" data-timestamp="{{ timestamp.timestamp }}" data-description="{{ timestamp.description|lower }}">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <a href="{{ timestamp.url }}" target="_blank" class="timestamp-link text-decoration-none">
+                                                {{ timestamp.timestamp }}
+                                            </a>
+                                            <span class="timestamp-text ms-2 flex-grow-1">{{ timestamp.description }}</span>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 mt-5">
+        <div class="container">
+            <small class="text-muted">
+                YouTube Playlist Viewer - Static Version - Works Offline
+            </small>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+// Static Playlist Search Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const clearButton = document.getElementById('clearSearch');
+    const videoItems = document.querySelectorAll('.video-item');
+    const visibleCountSpan = document.getElementById('visibleCount');
+    
+    // Search functionality
+    function performSearch() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+        
+        videoItems.forEach(item => {
+            const title = item.dataset.title || '';
+            const description = item.dataset.description || '';
+            
+            // Check video title and description
+            const videoMatched = !searchTerm || title.includes(searchTerm) || description.includes(searchTerm);
+            
+            // Check timestamps
+            let timestampMatched = false;
+            const timestampItems = item.querySelectorAll('.timestamp-item');
+            timestampItems.forEach(entry => {
+                const timestampText = entry.dataset.description || '';
+                const hasMatch = searchTerm && timestampText.includes(searchTerm);
+                
+                if (hasMatch) {
+                    timestampMatched = true;
+                    highlightTimestamp(entry, searchTerm);
+                } else {
+                    removeHighlight(entry);
+                }
+            });
+            
+            // Show video only if there's a match OR no search term
+            if (!searchTerm) {
+                // No search term - show all videos
+                item.style.display = 'block';
+                visibleCount++;
+                removeVideoHighlight(item);
+            } else if (videoMatched || timestampMatched) {
+                // Search term exists and there's a match - show video
+                item.style.display = 'block';
+                visibleCount++;
+                
+                // Auto-expand timestamps if there's a timestamp match
+                if (timestampMatched) {
+                    const timestampsCollapse = item.querySelector('[id^="timestamps-"]');
+                    if (timestampsCollapse) {
+                        timestampsCollapse.classList.add('show');
+                    }
+                }
+                
+                // Highlight title/description matches
+                if (videoMatched) {
+                    highlightVideoText(item, searchTerm);
+                } else {
+                    removeVideoHighlight(item);
+                }
+            } else {
+                // Search term exists but no matches - hide video
+                item.style.display = 'none';
+                removeVideoHighlight(item);
+            }
+        });
+        
+        visibleCountSpan.textContent = visibleCount;
+    }
+    
+    // Highlight text in video title and description
+    function highlightVideoText(item, searchTerm) {
+        if (!searchTerm) return;
+        
+        const titleLink = item.querySelector('.video-title a');
+        const description = item.querySelector('.video-description p');
+        
+        if (titleLink) {
+            const originalText = titleLink.textContent;
+            const highlightedText = originalText.replace(
+                new RegExp(`(${escapeRegExp(searchTerm)})`, 'gi'), 
+                '<mark>$1</mark>'
+            );
+            if (highlightedText !== originalText) {
+                titleLink.innerHTML = highlightedText;
+            }
+        }
+        
+        if (description) {
+            const originalText = description.textContent;
+            const highlightedText = originalText.replace(
+                new RegExp(`(${escapeRegExp(searchTerm)})`, 'gi'), 
+                '<mark>$1</mark>'
+            );
+            if (highlightedText !== originalText) {
+                description.innerHTML = highlightedText;
+            }
+        }
+    }
+    
+    // Remove highlights from video
+    function removeVideoHighlight(item) {
+        const titleLink = item.querySelector('.video-title a');
+        const description = item.querySelector('.video-description p');
+        
+        if (titleLink && titleLink.innerHTML.includes('<mark>')) {
+            titleLink.innerHTML = titleLink.textContent;
+        }
+        
+        if (description && description.innerHTML.includes('<mark>')) {
+            description.innerHTML = description.textContent;
+        }
+    }
+    
+    // Highlight timestamp text
+    function highlightTimestamp(timestampItem, searchTerm) {
+        const timestampText = timestampItem.querySelector('.timestamp-text');
+        if (timestampText) {
+            const originalText = timestampText.textContent;
+            const highlightedText = originalText.replace(
+                new RegExp(`(${escapeRegExp(searchTerm)})`, 'gi'), 
+                '<mark>$1</mark>'
+            );
+            timestampText.innerHTML = highlightedText;
+        }
+    }
+    
+    // Remove highlights from timestamp
+    function removeHighlight(timestampItem) {
+        const timestampText = timestampItem.querySelector('.timestamp-text');
+        if (timestampText && timestampText.innerHTML.includes('<mark>')) {
+            timestampText.innerHTML = timestampText.textContent;
+        }
+    }
+    
+    // Escape special regex characters
+    function escapeRegExp(string) {
+        return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+    
+    // Event listeners
+    searchInput.addEventListener('input', performSearch);
+    clearButton.addEventListener('click', function() {
+        searchInput.value = '';
+        performSearch();
+    });
+    
+    // Clear search on escape key
+    searchInput.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            searchInput.value = '';
+            performSearch();
+        }
+    });
+});
+    </script>
+</body>
+</html>

@@ -53,10 +53,16 @@
             </div>
             
             <div class="mt-3 mt-md-0">
-                <a href="{{ url_for('index') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left me-2"></i>
-                    New Search
-                </a>
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a href="{{ url_for('generate_static_playlist', playlist_id=playlist_id) }}" class="btn btn-success">
+                        <i class="fas fa-download me-2"></i>
+                        Save as Static Page
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        New Search
+                    </a>
+                </div>
             </div>
         </div>
     </div>

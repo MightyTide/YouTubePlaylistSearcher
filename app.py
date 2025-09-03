@@ -1,6 +1,6 @@
 import os
 import logging
-from flask import Flask, render_template, request, flash, redirect, url_for, jsonify
+from flask import Flask, render_template, request, flash, redirect, url_for, jsonify, make_response
 from youtube_service import YouTubeService
 
 # Configure logging
@@ -67,6 +67,38 @@ def search_playlist():
         return redirect(url_for('index'))
     
     return redirect(url_for('view_playlist', playlist_id=playlist_id))
+
+@app.route('/static_playlist/<playlist_id>')
+def generate_static_playlist(playlist_id):
+    """Generate static HTML page for playlist that can be saved offline"""
+    try:
+        # Get playlist data from YouTube API
+        playlist_data = youtube_service.get_playlist_data(playlist_id)
+        
+        if playlist_data['success']:
+            # Generate static HTML with embedded CSS and JS
+            html_content = render_template('static_playlist.html', 
+                                         playlist_data=playlist_data['data'],
+                                         playlist_id=playlist_id)
+            
+            # Create response with proper headers for downloading
+            response = make_response(html_content)
+            response.headers['Content-Type'] = 'text/html; charset=utf-8'
+            
+            # Suggest filename for download
+            safe_title = "".join(c for c in playlist_data['data']['title'] if c.isalnum() or c in (' ', '-', '_')).rstrip()
+            filename = f"{safe_title[:50]}_playlist.html"
+            response.headers['Content-Disposition'] = f'attachment; filename="{filename}"'
+            
+            return response
+        else:
+            flash(f"Error loading playlist: {playlist_data['error']}", 'error')
+            return redirect(url_for('index'))
+            
+    except Exception as e:
+        logging.error(f"Error in generate_static_playlist: {str(e)}")
+        flash("An unexpected error occurred while generating static page.", 'error')
+        return redirect(url_for('index'))
 
 @app.route('/api/filter_videos')
 def filter_videos():
