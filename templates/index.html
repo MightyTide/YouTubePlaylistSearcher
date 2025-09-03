@@ -11,33 +11,33 @@
 
         <form method="POST" action="{{ url_for('search_playlist') }}">
             <div class="input-container mb-3">
-                <label for="playlist_id" class="form-label">Playlist ID or URL</label>
+                <label for="playlist_id" class="form-label">ID или ссылка плейлиста</label>
                 <input 
                     type="text" 
                     class="form-control minimal-input" 
                     id="playlist_id" 
                     name="playlist_id" 
-                    placeholder="Enter YouTube playlist URL or ID..."
+                    placeholder="Введите ссылку или ID плейлиста YouTube..."
                     required
                 >
             </div>
             
             <div class="input-container mb-4">
-                <label for="api_key" class="form-label">YouTube API Key (optional)</label>
+                <label for="api_key" class="form-label">Ключ YouTube API (необязательно)</label>
                 <input 
                     type="text" 
                     class="form-control minimal-input" 
                     id="api_key" 
                     name="api_key" 
-                    placeholder="Enter your YouTube Data API key..."
+                    placeholder="Введите ваш ключ YouTube Data API..."
                     value="{{ session.get('api_key', '') }}"
                 >
-                <div class="form-text">Leave empty to use default key</div>
+                <div class="form-text">Оставьте пустым для использования ключа по умолчанию</div>
             </div>
             
             <button type="submit" class="btn minimal-btn w-100">
                 <i class="fas fa-search me-2"></i>
-                View Playlist
+                Показать плейлист
             </button>
         </form>
     </div>
