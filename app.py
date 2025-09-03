@@ -1,0 +1,96 @@
+import os
+import logging
+from flask import Flask, render_template, request, flash, redirect, url_for, jsonify
+from youtube_service import YouTubeService
+
+# Configure logging
+logging.basicConfig(level=logging.DEBUG)
+
+# Create Flask app
+app = Flask(__name__)
+app.secret_key = os.environ.get("SESSION_SECRET", "your-secret-key-here")
+
+# Initialize YouTube service
+youtube_service = YouTubeService()
+
+@app.route('/')
+def index():
+    """Main page with playlist input form"""
+    return render_template('index.html')
+
+@app.route('/playlist/<playlist_id>')
+def view_playlist(playlist_id):
+    """View playlist data"""
+    try:
+        # Get playlist data from YouTube API
+        playlist_data = youtube_service.get_playlist_data(playlist_id)
+        
+        if playlist_data['success']:
+            return render_template('playlist.html', 
+                                 playlist_data=playlist_data['data'],
+                                 playlist_id=playlist_id)
+        else:
+            flash(f"Error loading playlist: {playlist_data['error']}", 'error')
+            return redirect(url_for('index'))
+            
+    except Exception as e:
+        logging.error(f"Error in view_playlist: {str(e)}")
+        flash("An unexpected error occurred while loading the playlist.", 'error')
+        return redirect(url_for('index'))
+
+@app.route('/search_playlist', methods=['POST'])
+def search_playlist():
+    """Handle playlist search form submission"""
+    playlist_id = request.form.get('playlist_id', '').strip()
+    
+    if not playlist_id:
+        flash("Please enter a valid playlist ID or URL.", 'warning')
+        return redirect(url_for('index'))
+    
+    # Extract playlist ID from URL if needed
+    playlist_id = youtube_service.extract_playlist_id(playlist_id)
+    
+    if not playlist_id:
+        flash("Invalid playlist ID or URL format.", 'error')
+        return redirect(url_for('index'))
+    
+    return redirect(url_for('view_playlist', playlist_id=playlist_id))
+
+@app.route('/api/filter_videos')
+def filter_videos():
+    """API endpoint for filtering videos (for AJAX calls)"""
+    playlist_id = request.args.get('playlist_id')
+    search_term = request.args.get('search', '').lower()
+    
+    if not playlist_id:
+        return jsonify({'error': 'No playlist ID provided'}), 400
+    
+    try:
+        playlist_data = youtube_service.get_playlist_data(playlist_id)
+        
+        if not playlist_data['success']:
+            return jsonify({'error': playlist_data['error']}), 400
+        
+        videos = playlist_data['data']['videos']
+        
+        # Filter videos based on search term
+        if search_term:
+            filtered_videos = []
+            for video in videos:
+                if (search_term in video['title'].lower() or 
+                    search_term in video['description'].lower()):
+                    filtered_videos.append(video)
+            videos = filtered_videos
+        
+        return jsonify({
+            'success': True,
+            'videos': videos,
+            'total_count': len(videos)
+        })
+        
+    except Exception as e:
+        logging.error(f"Error in filter_videos: {str(e)}")
+        return jsonify({'error': 'An error occurred while filtering videos'}), 500
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)

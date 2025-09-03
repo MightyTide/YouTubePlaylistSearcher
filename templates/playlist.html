@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}{{ playlist_data.title }} - YouTube Playlist Viewer{% endblock %}
+
+{% block extra_head %}
+<style>
+    .video-thumbnail {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 0.375rem;
+    }
+    
+    .timestamp-item {
+        border-left: 3px solid var(--bs-primary);
+        padding-left: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .video-description {
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    
+    @media (max-width: 768px) {
+        .video-thumbnail {
+            height: 120px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Playlist Header -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-column flex-md-row align-items-start">
+            <div class="flex-grow-1">
+                <h1 class="h3 mb-2">
+                    <i class="fab fa-youtube text-danger me-2"></i>
+                    {{ playlist_data.title }}
+                </h1>
+                <p class="text-muted mb-2">
+                    <i class="fas fa-user me-1"></i>
+                    {{ playlist_data.channel_title }}
+                </p>
+                <p class="mb-3">
+                    <span class="badge bg-primary me-2">
+                        <i class="fas fa-video me-1"></i>
+                        {{ playlist_data.video_count }} videos
+                    </span>
+                    <small class="text-muted">Playlist ID: {{ playlist_id }}</small>
+                </p>
+                
+                {% if playlist_data.description %}
+                <div class="collapse" id="playlistDescription">
+                    <div class="border-start border-2 ps-3">
+                        <p class="small text-muted mb-0">{{ playlist_data.description[:500] }}{% if playlist_data.description|length > 500 %}...{% endif %}</p>
+                    </div>
+                </div>
+                <button class="btn btn-link btn-sm p-0 text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#playlistDescription">
+                    <i class="fas fa-chevron-down me-1"></i>
+                    Show Description
+                </button>
+                {% endif %}
+            </div>
+            
+            <div class="mt-3 mt-md-0">
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    New Search
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input 
+                        type="text" 
+                        class="form-control" 
+                        id="searchInput" 
+                        placeholder="Search videos by title or description..."
+                    >
+                </div>
+            </div>
+            <div class="col-md-4 mt-2 mt-md-0">
+                <button class="btn btn-outline-secondary w-100" id="clearSearch">
+                    <i class="fas fa-times me-2"></i>
+                    Clear Filter
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Info -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Videos</h5>
+    <small class="text-muted" id="resultsInfo">
+        Showing <span id="visibleCount">{{ playlist_data.video_count }}</span> of {{ playlist_data.video_count }} videos
+    </small>
+</div>
+
+<!-- Videos List -->
+<div id="videosList">
+    {% for video in playlist_data.videos %}
+    <div class="card mb-4 video-item" data-title="{{ video.title|lower }}" data-description="{{ video.description|lower }}">
+        <div class="row g-0">
+            <!-- Video Thumbnail -->
+            <div class="col-md-3">
+                <a href="{{ video.url }}" target="_blank" class="text-decoration-none">
+                    {% if video.thumbnail %}
+                    <img src="{{ video.thumbnail }}" class="video-thumbnail" alt="{{ video.title }}">
+                    {% else %}
+                    <div class="video-thumbnail bg-dark d-flex align-items-center justify-content-center">
+                        <i class="fas fa-video fa-2x text-muted"></i>
+                    </div>
+                    {% endif %}
+                </a>
+            </div>
+            
+            <!-- Video Details -->
+            <div class="col-md-9">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <a href="{{ video.url }}" target="_blank" class="text-decoration-none">
+                            {{ video.title }}
+                        </a>
+                    </h6>
+                    
+                    <p class="text-muted small mb-2">
+                        <i class="fas fa-user me-1"></i>
+                        {{ video.channel_title }}
+                        {% if video.duration %}
+                        <span class="ms-3">
+                            <i class="fas fa-clock me-1"></i>
+                            {{ video.duration }}
+                        </span>
+                        {% endif %}
+                    </p>
+                    
+                    <!-- Video Description -->
+                    {% if video.description %}
+                    <div class="video-description mb-3">
+                        <p class="small text-muted mb-0">
+                            {{ video.description[:300] }}{% if video.description|length > 300 %}...{% endif %}
+                        </p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Timestamps -->
+                    {% if video.timestamps %}
+                    <div class="mt-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <h6 class="mb-0 me-2">
+                                <i class="fas fa-clock me-1"></i>
+                                Timestamps
+                            </h6>
+                            <button class="btn btn-link btn-sm p-0 text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#timestamps-{{ loop.index }}">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="collapse" id="timestamps-{{ loop.index }}">
+                            <div class="row">
+                                {% for timestamp in video.timestamps[:6] %}
+                                <div class="col-md-6 mb-2">
+                                    <div class="timestamp-item">
+                                        <div class="d-flex align-items-start">
+                                            <span class="badge bg-secondary me-2">{{ timestamp.timestamp }}</span>
+                                            <small class="text-muted">{{ timestamp.description }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            {% if video.timestamps|length > 6 %}
+                            <button class="btn btn-link btn-sm p-0 text-decoration-none" onclick="showAllTimestamps(this, {{ video.timestamps|tojson }})">
+                                <i class="fas fa-plus me-1"></i>
+                                Show {{ video.timestamps|length - 6 }} more timestamps
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Action Buttons -->
+                    <div class="mt-3">
+                        <a href="{{ video.url }}" target="_blank" class="btn btn-primary btn-sm">
+                            <i class="fab fa-youtube me-1"></i>
+                            Watch on YouTube
+                        </a>
+                        {% if video.timestamps %}
+                        <button class="btn btn-outline-secondary btn-sm ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#timestamps-{{ loop.index }}">
+                            <i class="fas fa-clock me-1"></i>
+                            View Timestamps
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- No Results Message -->
+<div id="noResultsMessage" class="text-center py-5" style="display: none;">
+    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+    <h5 class="text-muted">No videos found</h5>
+    <p class="text-muted">Try adjusting your search terms</p>
+</div>
+
+<!-- Load More Button (if needed for pagination) -->
+<div class="text-center mt-4" id="loadMoreSection" style="display: none;">
+    <button class="btn btn-outline-primary" id="loadMoreBtn">
+        <i class="fas fa-chevron-down me-2"></i>
+        Load More Videos
+    </button>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Search functionality
+let searchTimeout;
+const searchInput = document.getElementById('searchInput');
+const clearSearchBtn = document.getElementById('clearSearch');
+const videoItems = document.querySelectorAll('.video-item');
+const visibleCountSpan = document.getElementById('visibleCount');
+const noResultsMessage = document.getElementById('noResultsMessage');
+const videosList = document.getElementById('videosList');
+
+function filterVideos() {
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    let visibleCount = 0;
+    
+    videoItems.forEach(item => {
+        const title = item.dataset.title;
+        const description = item.dataset.description;
+        
+        if (!searchTerm || title.includes(searchTerm) || description.includes(searchTerm)) {
+            item.style.display = 'block';
+            visibleCount++;
+        } else {
+            item.style.display = 'none';
+        }
+    });
+    
+    visibleCountSpan.textContent = visibleCount;
+    
+    if (visibleCount === 0) {
+        videosList.style.display = 'none';
+        noResultsMessage.style.display = 'block';
+    } else {
+        videosList.style.display = 'block';
+        noResultsMessage.style.display = 'none';
+    }
+}
+
+searchInput.addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(filterVideos, 300);
+});
+
+clearSearchBtn.addEventListener('click', function() {
+    searchInput.value = '';
+    filterVideos();
+});
+
+// Show all timestamps function
+function showAllTimestamps(button, timestamps) {
+    const container = button.parentElement;
+    const existingRows = container.querySelectorAll('.row');
+    
+    // Remove the "show more" button
+    button.remove();
+    
+    // Add remaining timestamps
+    timestamps.slice(6).forEach((timestamp, index) => {
+        if (index % 2 === 0) {
+            // Create new row every 2 timestamps
+            const newRow = document.createElement('div');
+            newRow.className = 'row';
+            container.appendChild(newRow);
+        }
+        
+        const currentRow = container.lastElementChild;
+        const col = document.createElement('div');
+        col.className = 'col-md-6 mb-2';
+        col.innerHTML = `
+            <div class="timestamp-item">
+                <div class="d-flex align-items-start">
+                    <span class="badge bg-secondary me-2">${timestamp.timestamp}</span>
+                    <small class="text-muted">${timestamp.description}</small>
+                </div>
+            </div>
+        `;
+        currentRow.appendChild(col);
+    });
+}
+
+// Auto-expand first video's timestamps if present
+document.addEventListener('DOMContentLoaded', function() {
+    const firstTimestamps = document.querySelector('[id^="timestamps-"]');
+    if (firstTimestamps) {
+        firstTimestamps.classList.add('show');
+    }
+});
+</script>
+{% endblock %}
