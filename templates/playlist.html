@@ -45,24 +45,11 @@
                     {{ playlist_data.channel_title }}
                 </p>
                 <p class="mb-3">
-                    <span class="badge bg-primary me-2">
+                    <span class="badge bg-primary">
                         <i class="fas fa-video me-1"></i>
                         {{ playlist_data.video_count }} videos
                     </span>
-                    <small class="text-muted">Playlist ID: {{ playlist_id }}</small>
                 </p>
-                
-                {% if playlist_data.description %}
-                <div class="collapse" id="playlistDescription">
-                    <div class="border-start border-2 ps-3">
-                        <p class="small text-muted mb-0">{{ playlist_data.description[:500] }}{% if playlist_data.description|length > 500 %}...{% endif %}</p>
-                    </div>
-                </div>
-                <button class="btn btn-link btn-sm p-0 text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#playlistDescription">
-                    <i class="fas fa-chevron-down me-1"></i>
-                    Show Description
-                </button>
-                {% endif %}
             </div>
             
             <div class="mt-3 mt-md-0">

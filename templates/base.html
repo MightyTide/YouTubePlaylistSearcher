@@ -17,28 +17,13 @@
     {% block extra_head %}{% endblock %}
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg">
-        <div class="container">
-            <a class="navbar-brand" href="{{ url_for('index') }}">
-                <i class="fab fa-youtube text-danger me-2"></i>
-                Playlist Viewer
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('index') }}">
-                            <i class="fas fa-home me-1"></i>
-                            Home
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+    <!-- Simplified Header -->
+    <header class="text-center py-3">
+        <h1 class="text-white mb-0">
+            <i class="fab fa-youtube text-danger me-2"></i>
+            YouTube Playlist Viewer
+        </h1>
+    </header>
 
     <!-- Flash Messages -->
     <div class="container mt-3">
