@@ -172,24 +172,23 @@
                         
                         <div class="collapse" id="timestamps-{{ loop.index }}">
                             <div class="row">
-                                {% for timestamp in video.timestamps[:6] %}
-                                <div class="col-md-6 mb-2">
+                                {% for timestamp in video.timestamps %}
+                                <div class="col-12 mb-2 timestamp-entry" data-timestamp-text="{{ timestamp.description|lower }}">
                                     <div class="timestamp-item">
                                         <div class="d-flex align-items-start">
-                                            <span class="badge bg-secondary me-2">{{ timestamp.timestamp }}</span>
-                                            <small class="text-muted">{{ timestamp.description }}</small>
+                                            <a href="{{ timestamp.url }}" target="_blank" class="badge bg-primary text-decoration-none me-2 timestamp-link">
+                                                {{ timestamp.timestamp }}
+                                            </a>
+                                            <div class="timestamp-description">
+                                                <a href="{{ timestamp.url }}" target="_blank" class="text-decoration-none text-muted timestamp-text">
+                                                    {{ timestamp.description }}
+                                                </a>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                                 {% endfor %}
                             </div>
-                            
-                            {% if video.timestamps|length > 6 %}
-                            <button class="btn btn-link btn-sm p-0 text-decoration-none" onclick="showAllTimestamps(this, {{ video.timestamps|tojson }})">
-                                <i class="fas fa-plus me-1"></i>
-                                Show {{ video.timestamps|length - 6 }} more timestamps
-                            </button>
-                            {% endif %}
                         </div>
                     </div>
                     {% endif %}
@@ -232,7 +231,7 @@
 
 {% block extra_scripts %}
 <script>
-// Search functionality
+// Enhanced search functionality
 let searchTimeout;
 const searchInput = document.getElementById('searchInput');
 const clearSearchBtn = document.getElementById('clearSearch');
@@ -248,12 +247,54 @@ function filterVideos() {
     videoItems.forEach(item => {
         const title = item.dataset.title;
         const description = item.dataset.description;
+        const timestampEntries = item.querySelectorAll('.timestamp-entry');
+        let videoMatched = false;
+        let timestampMatched = false;
         
+        // Search in title and description
         if (!searchTerm || title.includes(searchTerm) || description.includes(searchTerm)) {
+            videoMatched = true;
+        }
+        
+        // Search in timestamps
+        timestampEntries.forEach(entry => {
+            const timestampText = entry.dataset.timestampText;
+            if (searchTerm && timestampText.includes(searchTerm)) {
+                timestampMatched = true;
+                entry.style.display = 'block';
+                // Highlight matching text
+                highlightSearchTerm(entry, searchTerm);
+            } else if (searchTerm) {
+                entry.style.display = 'none';
+                removeHighlight(entry);
+            } else {
+                entry.style.display = 'block';
+                removeHighlight(entry);
+            }
+        });
+        
+        // Show video if title/description matches OR if any timestamp matches
+        if (!searchTerm || videoMatched || timestampMatched) {
             item.style.display = 'block';
             visibleCount++;
+            
+            // Auto-expand timestamps if there's a timestamp match
+            if (timestampMatched && searchTerm) {
+                const timestampsCollapse = item.querySelector('[id^="timestamps-"]');
+                if (timestampsCollapse) {
+                    timestampsCollapse.classList.add('show');
+                }
+            }
+            
+            // Highlight title/description matches
+            if (searchTerm && (title.includes(searchTerm) || description.includes(searchTerm))) {
+                highlightVideoText(item, searchTerm);
+            } else {
+                removeVideoHighlight(item);
+            }
         } else {
             item.style.display = 'none';
+            removeVideoHighlight(item);
         }
     });
     
@@ -268,6 +309,48 @@ function filterVideos() {
     }
 }
 
+function highlightSearchTerm(element, term) {
+    const textElements = element.querySelectorAll('.timestamp-text');
+    textElements.forEach(textEl => {
+        const originalText = textEl.textContent;
+        const regex = new RegExp(`(${escapeRegex(term)})`, 'gi');
+        const highlightedText = originalText.replace(regex, '<mark>$1</mark>');
+        if (highlightedText !== originalText) {
+            textEl.innerHTML = highlightedText;
+        }
+    });
+}
+
+function removeHighlight(element) {
+    const textElements = element.querySelectorAll('.timestamp-text');
+    textElements.forEach(textEl => {
+        textEl.innerHTML = textEl.textContent;
+    });
+}
+
+function highlightVideoText(videoItem, term) {
+    const titleElement = videoItem.querySelector('.card-title a');
+    if (titleElement) {
+        const originalText = titleElement.textContent;
+        const regex = new RegExp(`(${escapeRegex(term)})`, 'gi');
+        const highlightedText = originalText.replace(regex, '<mark>$1</mark>');
+        if (highlightedText !== originalText) {
+            titleElement.innerHTML = highlightedText;
+        }
+    }
+}
+
+function removeVideoHighlight(videoItem) {
+    const titleElement = videoItem.querySelector('.card-title a');
+    if (titleElement) {
+        titleElement.innerHTML = titleElement.textContent;
+    }
+}
+
+function escapeRegex(string) {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 searchInput.addEventListener('input', function() {
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(filterVideos, 300);
@@ -276,39 +359,15 @@ searchInput.addEventListener('input', function() {
 clearSearchBtn.addEventListener('click', function() {
     searchInput.value = '';
     filterVideos();
-});
-
-// Show all timestamps function
-function showAllTimestamps(button, timestamps) {
-    const container = button.parentElement;
-    const existingRows = container.querySelectorAll('.row');
     
-    // Remove the "show more" button
-    button.remove();
-    
-    // Add remaining timestamps
-    timestamps.slice(6).forEach((timestamp, index) => {
-        if (index % 2 === 0) {
-            // Create new row every 2 timestamps
-            const newRow = document.createElement('div');
-            newRow.className = 'row';
-            container.appendChild(newRow);
+    // Reset all collapsed timestamps
+    videoItems.forEach(item => {
+        const timestampsCollapse = item.querySelector('[id^="timestamps-"]');
+        if (timestampsCollapse) {
+            timestampsCollapse.classList.remove('show');
         }
-        
-        const currentRow = container.lastElementChild;
-        const col = document.createElement('div');
-        col.className = 'col-md-6 mb-2';
-        col.innerHTML = `
-            <div class="timestamp-item">
-                <div class="d-flex align-items-start">
-                    <span class="badge bg-secondary me-2">${timestamp.timestamp}</span>
-                    <small class="text-muted">${timestamp.description}</small>
-                </div>
-            </div>
-        `;
-        currentRow.appendChild(col);
     });
-}
+});
 
 // Auto-expand first video's timestamps if present
 document.addEventListener('DOMContentLoaded', function() {

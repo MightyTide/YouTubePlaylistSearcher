@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Плейлист</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #1e1e1e;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            margin: 0;
+            color: #fff;
+        }
+
+        .video-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            background: #252525;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .video-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+        }
+
+        .video-link {
+            text-decoration: none;
+            color: #1e90ff;
+            font-weight: bold;
+        }
+
+        .hint {
+            position: relative;
+            display: inline-block;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .hint .description {
+            visibility: hidden;
+            width: 300px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 5px;
+            padding: 10px;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+            z-index: 1;
+            transition: opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        .content {
+            display: none;
+            padding: 10px;
+            margin-top: 10px;
+            background: #333;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .collapsible {
+            background: #1e90ff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .collapsible:hover {
+            background: #1c7cd0;
+        }
+
+        .timecode {
+            margin: 5px 0;
+        }
+
+        .timecode a {
+            text-decoration: none;
+            color: #1e90ff;
+        }
+
+        .timecode a:hover {
+            text-decoration: underline;
+        }
+
+        /* Стили для поиска */
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 8px;
+            border: 1px solid #555;
+            border-radius: 5px;
+            width: 70%;
+            font-size: 14px;
+            background-color: #333;
+            color: #e0e0e0;
+        }
+
+        .search-button,
+        .reset-button {
+            padding: 8px 12px;
+            background-color: #1e90ff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+            margin-left: 10px; /* Отступ слева для кнопки */
+        }
+
+        .search-button:hover,
+        .reset-button:hover {
+            background-color: #1c7cd0;
+        }
+
+        .save-button {
+            padding: 8px 12px;
+            background-color: #1e90ff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+            margin-left: 10px; /* Отступ слева для кнопки */
+        }
+
+        .save-button:hover {
+            background-color: #1c7cd0;
+        }
+
+        /* Выделение найденного слова */
+        .highlight {
+            background-color: yellow;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>HTML курс 2024</h2>
+        <button class="save-button" onclick="savePlaylist()">Сохранить</button>
+    </div>
+
+    <div class="search-container">
+        <input type="text" class="search-input" id="searchInput" placeholder="Поиск по видео и таймкодам">
+        <button class="search-button" onclick="search()"><i class="fas fa-search"></i></button>
+        <button class="reset-button" onclick="resetSearch()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="video-item">
+        <span class="hint" onclick="toggleDescription(this)" ondblclick="toggleContent(this)">Введение — тег, анатомия тега, поток документа, вложенность, атрибуты 1: 
+            <a class="video-link" href="https://youtu.be/yE4Rlp0OeVc?si=AaMf9jKH552ar4fq" target="_blank"><i class="fab fa-youtube" style="color: red;"></i></a>
+            <div class="description">Начинаем разбирать с самого нуля HTML — одну из трех главных технологий фронтенда. В начале мы немного ознакомимся с теорией, чтобы не теряться в терминах в дальнейшем, а затем перейдем к разбору HTML-тегов.</div>
+        </span>
+        <div class="content">
+            <div class="timecode"><a href="https://m.youtube.com/watch?v=yE4Rlp0OeVc&index=1&t=10s" target="_blank">Что будет на курсе</a></div>
+            <div class="timecode"><a href="https://m.youtube.com/watch?v=yE4Rlp0OeVc&index=1&t=27s" target="_blank">Что такое HTML</a></div>
+            <div class="timecode"><a href="https://m.youtube.com/watch?v=yE4Rlp0OeVc&index=1&t=45s" target="_blank">Понятие тэга</a></div>
+        </div>
+    </div>
+
+    <div class="video-item">
+        <span class="hint" onclick="toggleDescription(this)" ondblclick="toggleContent(this)">HTML — первые шаги в среде разработки (IDE), Hello World 
+            <a class="video-link" href="https://youtu.be/-MY61d175_o?si=bRvCOSJykYlZHA9y" target="_blank"><i class="fab fa-youtube" style="color: red;"></i></a>
+            <div class="description">Разбираемся в IDE и пишем свой первый ‘Hello World’ на языке HTML.</div>
+        </span>
+        <div class="content">
+            <div class="timecode"><a href="https://m.youtube.com/watch?v=-MY61d175_o&index=2&t=42s" target="_blank">Кратко о Visual Studio Code</a></div>
+            <div class="timecode"><a href="https://m.youtube.com/watch?v=-MY61d175_o&index=2&t=206s" target="_blank">Создание папки проекта</a></div>
+        </div>
+    </div>
+
+    <!-- Дополнительные видео -->
+
+</div>
+
+<script>
+    function toggleDescription(element) {
+        const description = element.querySelector('.description');
+        if (description.style.visibility === 'visible') {
+            description.style.visibility = 'hidden';
+            description.style.opacity = '0';
+        } else {
+            description.style.visibility = 'visible';
+            description.style.opacity = '1';
+        }
+    }
+
+    function toggleContent(element) {
+        const content = element.parentElement.querySelector('.content');
+        if (content.style.display === 'block') {
+            content.style.display = 'none'; // Закрыть список таймкодов
+        } else {
+            content.style.display = 'block'; // Открыть список таймкодов
+        }
+    }
+
+function search() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const videos = document.querySelectorAll('.video-item');
+    let foundAny = false;  // Флаг для отслеживания найденных элементов
+
+    videos.forEach(video => {
+        const title = video.querySelector('.hint');
+        const timecodes = video.querySelectorAll('.timecode');
+        const content = video.querySelector('.content');
+        let videoMatched = false; // Флаг, что видео или его таймкоды совпали
+        let anyTimecodeMatched = false; // Флаг для проверки хотя бы одного совпадения в таймкодах
+
+        // Поиск в названии видео
+        const titleText = title.textContent.toLowerCase();
+        if (titleText.includes(searchTerm)) {
+            videoMatched = true;
+            foundAny = true;
+            title.innerHTML = highlightText(title.innerHTML, searchTerm);
+        } else {
+            title.innerHTML = removeHighlight(title.innerHTML);
+        }
+
+        // Поиск в таймкодах
+        timecodes.forEach(timecode => {
+            const timecodeText = timecode.textContent.toLowerCase();
+            if (timecodeText.includes(searchTerm)) {
+                videoMatched = true;
+                anyTimecodeMatched = true;
+                foundAny = true;
+                timecode.innerHTML = highlightText(timecode.innerHTML, searchTerm);
+                timecode.style.display = 'block'; // Показать совпавший таймкод
+            } else {
+                timecode.style.display = 'none'; // Скрыть несоответствующие таймкоды
+                timecode.innerHTML = removeHighlight(timecode.innerHTML);
+            }
+        });
+
+        // Если совпал хотя бы один таймкод, раскрываем список таймкодов
+        if (anyTimecodeMatched) {
+            content.style.display = 'block'; // Открыть вложенный список таймкодов
+        } else {
+            content.style.display = 'none'; // Скрыть, если совпадений нет
+        }
+
+        // Скрыть видео, если не совпало ни одно из названий и таймкодов
+        if (videoMatched) {
+            video.style.display = 'block';
+        } else {
+            video.style.display = 'none';
+        }
+    });
+
+    if (!foundAny) {
+        console.log('Ничего не найдено.');
+    }
+}
+
+function resetSearch() {
+    document.getElementById('searchInput').value = ''; // Очищаем поле поиска
+    const videos = document.querySelectorAll('.video-item');
+
+    videos.forEach(video => {
+        const title = video.querySelector('.hint');
+        const timecodes = video.querySelectorAll('.timecode');
+        const content = video.querySelector('.content');
+
+        // Восстанавливаем исходный текст (убираем выделения)
+        title.innerHTML = removeHighlight(title.innerHTML);
+        timecodes.forEach(timecode => {
+            timecode.innerHTML = removeHighlight(timecode.innerHTML);
+            timecode.style.display = 'block'; // Показать все таймкоды
+        });
+
+        // Показать все видео и таймкоды
+        video.style.display = 'block';
+
+        // Сворачиваем все вложенные списки таймкодов
+        content.style.display = 'none';
+    });
+}
+
+// Функция для выделения текста
+function highlightText(text, term) {
+    const regex = new RegExp(`(${term})`, 'gi');
+    return text.replace(regex, '<span class="highlight">$1</span>');
+}
+
+// Функция для снятия выделения
+function removeHighlight(text) {
+    return text.replace(/<span class="highlight">(.*?)<\/span>/g, '$1');
+}
+
+
+    function savePlaylist() {
+        alert("Функция сохранения плейлиста пока не реализована.");
+    }
+</script>
+
+</body>
+</html>

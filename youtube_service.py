@@ -177,7 +177,7 @@ class YouTubeService:
                     }
                     
                     # Extract timestamps from description
-                    video_info['timestamps'] = self._extract_timestamps(snippet['description'])
+                    video_info['timestamps'] = self._extract_timestamps(snippet['description'], video['id'])
                     
                     all_videos.append(video_info)
             
@@ -220,27 +220,33 @@ class YouTubeService:
             logging.error(f"Error getting playlist metadata: {str(e)}")
             return {}
     
-    def _extract_timestamps(self, description):
-        """Extract timestamps from video description"""
+    def _extract_timestamps(self, description, video_id):
+        """Extract timestamps from video description and create clickable links"""
         if not description:
             return []
         
         # Regex patterns for common timestamp formats
         patterns = [
-            r'(\d{1,2}:\d{2}(?::\d{2})?)\s*[-–—]\s*(.+?)(?=\n|$)',  # 1:23 - Description
-            r'(\d{1,2}:\d{2}(?::\d{2})?)\s+(.+?)(?=\n|$)',          # 1:23 Description
-            r'(?:^|\n)\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*[-.–—:]?\s*(.+?)(?=\n|$)'  # More flexible format
+            r'(\d{1,2}:\d{2}(?::\d{2})?)\s*[-–—]\s*(.+?)(?=\n|\d{1,2}:\d{2}|$)',  # 1:23 - Description
+            r'(\d{1,2}:\d{2}(?::\d{2})?)\s+(.+?)(?=\n|\d{1,2}:\d{2}|$)',          # 1:23 Description
+            r'(?:^|\n)\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*[-.–—:]?\s*(.+?)(?=\n|\d{1,2}:\d{2}|$)'  # More flexible format
         ]
         
         timestamps = []
         for pattern in patterns:
-            matches = re.findall(pattern, description, re.MULTILINE)
+            matches = re.findall(pattern, description, re.MULTILINE | re.DOTALL)
             for match in matches:
                 timestamp, desc = match
                 if desc.strip() and len(desc.strip()) > 3:  # Filter out very short descriptions
+                    # Convert timestamp to seconds for URL
+                    seconds = self._timestamp_to_seconds(timestamp)
+                    youtube_url = f"https://www.youtube.com/watch?v={video_id}&t={seconds}s"
+                    
                     timestamps.append({
                         'timestamp': timestamp,
-                        'description': desc.strip()
+                        'description': desc.strip(),
+                        'url': youtube_url,
+                        'seconds': seconds
                     })
         
         # Remove duplicates while preserving order
@@ -253,3 +259,12 @@ class YouTubeService:
                 unique_timestamps.append(ts)
         
         return unique_timestamps
+    
+    def _timestamp_to_seconds(self, timestamp):
+        """Convert timestamp (1:23 or 1:23:45) to total seconds"""
+        parts = timestamp.split(':')
+        if len(parts) == 2:  # MM:SS
+            return int(parts[0]) * 60 + int(parts[1])
+        elif len(parts) == 3:  # HH:MM:SS
+            return int(parts[0]) * 3600 + int(parts[1]) * 60 + int(parts[2])
+        return 0
