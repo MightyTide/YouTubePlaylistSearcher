@@ -463,10 +463,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 const timestampText = entry.dataset.description || '';
                 const hasMatch = searchTerm && timestampText.includes(searchTerm);
                 
-                if (hasMatch) {
+                if (!searchTerm) {
+                    // No search term - show all timestamps
+                    entry.style.display = 'block';
+                    removeHighlight(entry);
+                } else if (hasMatch) {
+                    // Search term matches - show and highlight timestamp
                     timestampMatched = true;
+                    entry.style.display = 'block';
                     highlightTimestamp(entry, searchTerm);
                 } else {
+                    // Search term doesn't match - hide timestamp
+                    entry.style.display = 'none';
                     removeHighlight(entry);
                 }
             });
