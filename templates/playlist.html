@@ -215,8 +215,8 @@ function filterVideos() {
         let videoMatched = false;
         let timestampMatched = false;
         
-        // Search in title and description
-        if (!searchTerm || title.includes(searchTerm) || description.includes(searchTerm)) {
+        // Search in title only (not description)
+        if (!searchTerm || title.includes(searchTerm)) {
             videoMatched = true;
         }
         

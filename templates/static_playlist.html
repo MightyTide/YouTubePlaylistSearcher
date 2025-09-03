@@ -453,8 +453,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const title = item.dataset.title || '';
             const description = item.dataset.description || '';
             
-            // Check video title and description
-            const videoMatched = !searchTerm || title.includes(searchTerm) || description.includes(searchTerm);
+            // Check video title only (not description)
+            const videoMatched = !searchTerm || title.includes(searchTerm);
             
             // Check timestamps
             let timestampMatched = false;
@@ -490,7 +490,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
                 
-                // Highlight title/description matches
+                // Highlight title matches only
                 if (videoMatched) {
                     highlightVideoText(item, searchTerm);
                 } else {
@@ -506,12 +506,11 @@ document.addEventListener('DOMContentLoaded', function() {
         visibleCountSpan.textContent = visibleCount;
     }
     
-    // Highlight text in video title and description
+    // Highlight text in video title only
     function highlightVideoText(item, searchTerm) {
         if (!searchTerm) return;
         
         const titleLink = item.querySelector('.video-title a');
-        const description = item.querySelector('.video-description p');
         
         if (titleLink) {
             const originalText = titleLink.textContent;
@@ -523,30 +522,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 titleLink.innerHTML = highlightedText;
             }
         }
-        
-        if (description) {
-            const originalText = description.textContent;
-            const highlightedText = originalText.replace(
-                new RegExp(`(${escapeRegExp(searchTerm)})`, 'gi'), 
-                '<mark>$1</mark>'
-            );
-            if (highlightedText !== originalText) {
-                description.innerHTML = highlightedText;
-            }
-        }
     }
     
-    // Remove highlights from video
+    // Remove highlights from video title
     function removeVideoHighlight(item) {
         const titleLink = item.querySelector('.video-title a');
-        const description = item.querySelector('.video-description p');
         
         if (titleLink && titleLink.innerHTML.includes('<mark>')) {
             titleLink.innerHTML = titleLink.textContent;
-        }
-        
-        if (description && description.innerHTML.includes('<mark>')) {
-            description.innerHTML = description.textContent;
         }
     }
     
