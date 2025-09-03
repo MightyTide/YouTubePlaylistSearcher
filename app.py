@@ -41,11 +41,23 @@ def view_playlist(playlist_id):
 @app.route('/search_playlist', methods=['POST'])
 def search_playlist():
     """Handle playlist search form submission"""
+    from flask import session
+    
     playlist_id = request.form.get('playlist_id', '').strip()
+    api_key = request.form.get('api_key', '').strip()
     
     if not playlist_id:
         flash("Please enter a valid playlist ID or URL.", 'warning')
         return redirect(url_for('index'))
+    
+    # Store API key in session if provided
+    if api_key:
+        session['api_key'] = api_key
+        # Update YouTube service with new API key
+        youtube_service.api_key = api_key
+    elif 'api_key' in session:
+        # Use stored API key
+        youtube_service.api_key = session['api_key']
     
     # Extract playlist ID from URL if needed
     playlist_id = youtube_service.extract_playlist_id(playlist_id)
