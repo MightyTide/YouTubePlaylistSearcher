@@ -239,10 +239,16 @@ function filterVideos() {
         
         // Show video only if there's a match OR no search term
         if (!searchTerm) {
-            // No search term - show all videos
+            // No search term - show all videos and collapse timestamps
             item.style.display = 'block';
             visibleCount++;
             removeVideoHighlight(item);
+            
+            // Collapse timestamps when search is cleared
+            const timestampsCollapse = item.querySelector('[id^="timestamps-"]');
+            if (timestampsCollapse) {
+                timestampsCollapse.classList.remove('show');
+            }
         } else if (videoMatched || timestampMatched) {
             // Search term exists and there's a match - show video
             item.style.display = 'block';
