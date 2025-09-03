@@ -225,37 +225,36 @@ class YouTubeService:
         if not description:
             return []
         
-        # Regex patterns for common timestamp formats
-        patterns = [
-            r'(\d{1,2}:\d{2}(?::\d{2})?)\s*[-–—]\s*(.+?)(?=\n|\d{1,2}:\d{2}|$)',  # 1:23 - Description
-            r'(\d{1,2}:\d{2}(?::\d{2})?)\s+(.+?)(?=\n|\d{1,2}:\d{2}|$)',          # 1:23 Description
-            r'(?:^|\n)\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*[-.–—:]?\s*(.+?)(?=\n|\d{1,2}:\d{2}|$)'  # More flexible format
-        ]
+        # Single comprehensive regex pattern to avoid duplicates
+        # Matches: timestamp followed by optional separators and description
+        pattern = r'(?:^|\n)\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*[-–—:]?\s*(.+?)(?=\n\s*\d{1,2}:\d{2}|\n\s*$|$)'
         
         timestamps = []
-        for pattern in patterns:
-            matches = re.findall(pattern, description, re.MULTILINE | re.DOTALL)
-            for match in matches:
-                timestamp, desc = match
-                if desc.strip() and len(desc.strip()) > 3:  # Filter out very short descriptions
-                    # Convert timestamp to seconds for URL
-                    seconds = self._timestamp_to_seconds(timestamp)
-                    youtube_url = f"https://www.youtube.com/watch?v={video_id}&t={seconds}s"
-                    
-                    timestamps.append({
-                        'timestamp': timestamp,
-                        'description': desc.strip(),
-                        'url': youtube_url,
-                        'seconds': seconds
-                    })
+        matches = re.findall(pattern, description, re.MULTILINE | re.DOTALL)
         
-        # Remove duplicates while preserving order
-        seen = set()
+        for match in matches:
+            timestamp, desc = match
+            desc = desc.strip()
+            
+            # Filter out very short descriptions and empty ones
+            if desc and len(desc) > 3:
+                # Convert timestamp to seconds for URL
+                seconds = self._timestamp_to_seconds(timestamp)
+                youtube_url = f"https://www.youtube.com/watch?v={video_id}&t={seconds}s"
+                
+                timestamps.append({
+                    'timestamp': timestamp,
+                    'description': desc,
+                    'url': youtube_url,
+                    'seconds': seconds
+                })
+        
+        # Additional deduplication based on timestamp position to be extra sure
+        seen_timestamps = set()
         unique_timestamps = []
         for ts in timestamps:
-            key = (ts['timestamp'], ts['description'])
-            if key not in seen:
-                seen.add(key)
+            if ts['timestamp'] not in seen_timestamps:
+                seen_timestamps.add(ts['timestamp'])
                 unique_timestamps.append(ts)
         
         return unique_timestamps

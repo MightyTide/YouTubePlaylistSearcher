@@ -244,13 +244,19 @@ function filterVideos() {
             }
         });
         
-        // Show video if title/description matches OR if any timestamp matches
-        if (!searchTerm || videoMatched || timestampMatched) {
+        // Show video only if there's a match OR no search term
+        if (!searchTerm) {
+            // No search term - show all videos
+            item.style.display = 'block';
+            visibleCount++;
+            removeVideoHighlight(item);
+        } else if (videoMatched || timestampMatched) {
+            // Search term exists and there's a match - show video
             item.style.display = 'block';
             visibleCount++;
             
             // Auto-expand timestamps if there's a timestamp match
-            if (timestampMatched && searchTerm) {
+            if (timestampMatched) {
                 const timestampsCollapse = item.querySelector('[id^="timestamps-"]');
                 if (timestampsCollapse) {
                     timestampsCollapse.classList.add('show');
@@ -258,12 +264,13 @@ function filterVideos() {
             }
             
             // Highlight title/description matches
-            if (searchTerm && (title.includes(searchTerm) || description.includes(searchTerm))) {
+            if (videoMatched) {
                 highlightVideoText(item, searchTerm);
             } else {
                 removeVideoHighlight(item);
             }
         } else {
+            // Search term exists but no matches - hide video
             item.style.display = 'none';
             removeVideoHighlight(item);
         }
