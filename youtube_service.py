@@ -6,7 +6,7 @@ from urllib.parse import urlparse, parse_qs
 
 class YouTubeService:
     def __init__(self):
-        self.api_key = os.getenv("YOUTUBE_API_KEY", "AIzaSyDRghAshtH1IwKol7FdBCidctI1Njrx0sk")
+        self.api_key = None # Ключ будет устанавливаться динамически из сессии пользователя
         self.base_url = "https://www.googleapis.com/youtube/v3"
         
     def extract_playlist_id(self, input_string):

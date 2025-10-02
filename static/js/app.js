@@ -1,10 +1,51 @@
 // Global JavaScript functionality for YouTube Playlist Viewer
 
 document.addEventListener('DOMContentLoaded', function() {
+
+    // --- НАЧАЛО: Логика сохранения API-ключа в браузере ---
+
+    const apiKeyInput = document.getElementById('api_key');
+    const playlistForm = document.querySelector('form[action*="search_playlist"]');
+    const clearApiKeyButton = document.getElementById('clearApiKey'); // Для опциональной кнопки очистки
+
+    // 1. При загрузке страницы: проверяем, есть ли сохраненный ключ, и вставляем его в поле
+    if (apiKeyInput && localStorage.getItem('user_api_key')) {
+        apiKeyInput.value = localStorage.getItem('user_api_key');
+    }
+
+    // 2. При отправке формы: сохраняем ключ из поля в локальное хранилище
+    if (playlistForm && apiKeyInput) {
+        playlistForm.addEventListener('submit', function() {
+            const apiKeyToSave = apiKeyInput.value.trim();
+            if (apiKeyToSave) {
+                // Сохраняем ключ, чтобы он был доступен при следующем визите
+                localStorage.setItem('user_api_key', apiKeyToSave);
+            }
+        });
+    }
+    
+    // 3. (Опционально) При нажатии на кнопку "очистить": удаляем ключ
+    if (clearApiKeyButton && apiKeyInput) {
+        clearApiKeyButton.addEventListener('click', function() {
+            if (confirm('Вы уверены, что хотите удалить сохраненный API ключ из этого браузера?')) {
+                localStorage.removeItem('user_api_key');
+                apiKeyInput.value = '';
+                // Можно использовать вашу функцию showToast, если она доступна глобально
+                // showToast('Сохраненный ключ удален.', 'info'); 
+                alert('Ключ удален.');
+            }
+        });
+    }
+
+    // --- КОНЕЦ: Логика сохранения API-ключа ---
+
+
+    // --- СТАРАЯ ФУНКЦИОНАЛЬНОСТЬ (ОСТАЕТСЯ) ---
+
     // Initialize tooltips if Bootstrap is available
     if (typeof bootstrap !== 'undefined') {
         const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
             return new bootstrap.Tooltip(tooltipTriggerEl);
         });
     }
@@ -13,13 +54,14 @@ document.addEventListener('DOMContentLoaded', function() {
     const alerts = document.querySelectorAll('.alert:not(.alert-permanent)');
     alerts.forEach(function(alert) {
         setTimeout(function() {
-            const bsAlert = new bootstrap.Alert(alert);
-            bsAlert.close();
+            if (alert) {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }
         }, 5000);
     });
 
     // Enhanced form validation for playlist input
-    const playlistForm = document.querySelector('form[action*="search_playlist"]');
     if (playlistForm) {
         const playlistInput = playlistForm.querySelector('input[name="playlist_id"]');
         
@@ -75,18 +117,17 @@ function validatePlaylistInput(input) {
     let message = '';
 
     if (!value) {
-        message = 'Please enter a playlist ID or URL';
+        message = 'Пожалуйста, введите ID плейлиста или URL';
     } else if (isValidPlaylistId(value)) {
         isValid = true;
-        message = 'Valid playlist ID';
+        message = 'Корректный ID плейлиста';
     } else if (isValidPlaylistUrl(value)) {
         isValid = true;
-        message = 'Valid playlist URL';
+        message = 'Корректный URL плейлиста';
     } else {
-        message = 'Invalid playlist ID or URL format';
+        message = 'Неверный формат ID или URL плейлиста';
     }
 
-    // Update UI feedback
     updateInputFeedback(input, isValid, message);
     
     return isValid;
@@ -123,25 +164,20 @@ function isValidPlaylistUrl(str) {
  * @param {string} message - Feedback message
  */
 function updateInputFeedback(input, isValid, message) {
-    // Remove existing classes
     input.classList.remove('is-valid', 'is-invalid');
     
-    // Remove existing feedback
     const existingFeedback = input.parentNode.querySelector('.valid-feedback, .invalid-feedback');
     if (existingFeedback) {
         existingFeedback.remove();
     }
 
     if (input.value.trim()) {
-        // Add appropriate class
         input.classList.add(isValid ? 'is-valid' : 'is-invalid');
         
-        // Add feedback message
         const feedback = document.createElement('div');
         feedback.className = isValid ? 'valid-feedback' : 'invalid-feedback';
         feedback.textContent = message;
         
-        // Insert after input group or input
         const insertAfter = input.closest('.input-group') || input;
         insertAfter.parentNode.insertBefore(feedback, insertAfter.nextSibling);
     }
@@ -191,7 +227,6 @@ function fallbackCopyTextToClipboard(text) {
  * @param {string} type - Toast type (success, error, warning, info)
  */
 function showToast(message, type = 'info') {
-    // Create toast container if it doesn't exist
     let toastContainer = document.querySelector('.toast-container');
     if (!toastContainer) {
         toastContainer = document.createElement('div');
@@ -200,7 +235,6 @@ function showToast(message, type = 'info') {
         document.body.appendChild(toastContainer);
     }
 
-    // Create toast element
     const toastId = 'toast-' + Date.now();
     const toastHtml = `
         <div id="${toastId}" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
@@ -217,12 +251,10 @@ function showToast(message, type = 'info') {
 
     toastContainer.insertAdjacentHTML('beforeend', toastHtml);
     
-    // Show toast
     const toastElement = document.getElementById(toastId);
     const toast = new bootstrap.Toast(toastElement);
     toast.show();
 
-    // Remove from DOM after hiding
     toastElement.addEventListener('hidden.bs.toast', function() {
         this.remove();
     });
@@ -242,54 +274,3 @@ function getToastIcon(type) {
     };
     return icons[type] || icons['info'];
 }
-
-/**
- * Format duration from ISO 8601 format (PT4M13S) to readable format (4:13)
- * @param {string} duration - ISO 8601 duration string
- * @returns {string} - Formatted duration
- */
-function formatDuration(duration) {
-    if (!duration) return '';
-    
-    const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-    if (!match) return duration;
-    
-    const hours = parseInt(match[1]) || 0;
-    const minutes = parseInt(match[2]) || 0;
-    const seconds = parseInt(match[3]) || 0;
-    
-    if (hours > 0) {
-        return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-    } else {
-        return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-    }
-}
-
-/**
- * Debounce function to limit rapid function calls
- * @param {Function} func - Function to debounce
- * @param {number} wait - Wait time in milliseconds
- * @returns {Function} - Debounced function
- */
-function debounce(func, wait) {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-    };
-}
-
-// Export functions for use in other scripts
-window.YouTubePlaylistViewer = {
-    validatePlaylistInput,
-    isValidPlaylistId,
-    isValidPlaylistUrl,
-    copyToClipboard,
-    showToast,
-    formatDuration,
-    debounce
-};

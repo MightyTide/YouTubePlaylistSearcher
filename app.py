@@ -43,27 +43,30 @@ def search_playlist():
     """Handle playlist search form submission"""
     from flask import session
     
-    playlist_id = request.form.get('playlist_id', '').strip()
-    api_key = request.form.get('api_key', '').strip()
+    playlist_id_from_form = request.form.get('playlist_id', '').strip()
+    api_key_from_form = request.form.get('api_key', '').strip()
     
-    if not playlist_id:
-        flash("Please enter a valid playlist ID or URL.", 'warning')
+    if not playlist_id_from_form:
+        flash("Пожалуйста, введите ID плейлиста или URL.", 'warning')
         return redirect(url_for('index'))
     
-    # Store API key in session if provided
-    if api_key:
-        session['api_key'] = api_key
-        # Update YouTube service with new API key
-        youtube_service.api_key = api_key
-    elif 'api_key' in session:
-        # Use stored API key
-        youtube_service.api_key = session['api_key']
+    # Если пользователь ввел новый ключ в форму, сохраняем его в сессию
+    if api_key_from_form:
+        session['api_key'] = api_key_from_form
+
+    # Теперь проверяем, есть ли у нас ключ в сессии
+    if 'api_key' not in session or not session['api_key']:
+        flash("Пожалуйста, введите ваш ключ YouTube Data API. На сервере не установлен ключ по умолчанию.", 'error')
+        return redirect(url_for('index'))
+    
+    # Устанавливаем ключ для этого конкретного запроса
+    youtube_service.api_key = session['api_key']
     
     # Extract playlist ID from URL if needed
-    playlist_id = youtube_service.extract_playlist_id(playlist_id)
+    playlist_id = youtube_service.extract_playlist_id(playlist_id_from_form)
     
     if not playlist_id:
-        flash("Invalid playlist ID or URL format.", 'error')
+        flash("Неверный формат ID или URL плейлиста.", 'error')
         return redirect(url_for('index'))
     
     return redirect(url_for('view_playlist', playlist_id=playlist_id))
